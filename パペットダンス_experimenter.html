@@ -1,0 +1,535 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>パペットダンス課題｜実験者用</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@400;700;800&display=swap" rel="stylesheet">
+<style>
+/*
+VOICE: 実験者の道具。設定・質問項目・データの3つを迷わず行き来できる
+LAYOUT: 上に接続、タブで3画面。保存ボタンは下に固定
+*/
+:root{color-scheme:light dark;
+--bg:light-dark(#f6f4f8,#151318);--card:light-dark(#ffffff,#211e26);--ink:light-dark(#1f1b24,#eee9f3);
+--sub:light-dark(#6b6475,#a89fb4);--line:light-dark(#e2dce9,#352f3d);--acc:#e8604c;--acc2:light-dark(#5b4a8a,#b9a6f0);--ok:#2e9e6b;--soft:light-dark(#efeaf9,#2a2433)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.6 "M PLUS Rounded 1c",system-ui,sans-serif;overflow-x:clip}
+main{max-width:1180px;margin:0 auto;padding:clamp(12px,2.5vw,28px) max(3vw,12px) 110px}
+h1{font-size:clamp(22px,3vw,30px);line-height:1.2;margin:0 0 4px;font-weight:800}
+h2{font-size:17px;margin:0 0 10px}
+h3{font-size:15px;margin:16px 0 6px}
+.lead{color:var(--sub);margin:0 0 12px}
+.hide{display:none!important}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px 18px;margin-top:14px}
+button{font:700 14px "M PLUS Rounded 1c",sans-serif;min-height:40px;padding:0 16px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+button.pri{background:var(--acc);border-color:var(--acc);color:#fff}
+button.on{background:var(--acc2);border-color:var(--acc2);color:#fff}
+button.sm{min-height:30px;padding:0 10px;font-size:12px}
+button:disabled{opacity:.4;cursor:default}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--acc2);outline-offset:2px}
+label{display:block;font-size:13px;color:var(--sub);margin-bottom:4px}
+input[type=number],input[type=text],input[type=password],input[type=url],select,textarea{width:100%;font:15px "M PLUS Rounded 1c",sans-serif;padding:8px 10px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+textarea{min-height:64px;resize:vertical}
+input[type=range]{width:100%;accent-color:var(--acc);height:26px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(230px,100%),1fr));gap:12px 18px}
+.pair{display:grid;grid-template-columns:minmax(0,1fr) 88px;gap:10px;align-items:center}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.chk{display:flex;gap:8px;align-items:center;font-size:14px;color:var(--ink);margin:0}.chk input{width:17px;height:17px;flex:none}
+.note{font-size:13px;color:var(--sub);margin:6px 0 0}
+.ok{color:var(--ok)}.bad{color:#d64535}
+.tabs{display:flex;gap:6px;margin-top:16px;flex-wrap:wrap}
+.tabs button{border-radius:12px 12px 0 0;min-height:42px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.bgchip{display:flex;flex-direction:column;align-items:center;gap:4px;padding:6px 6px 8px!important;border-radius:14px!important;font-size:12px!important;min-height:0!important}
+.bgchip canvas{width:112px;height:63px;border-radius:9px;display:block}
+.radios{display:flex;flex-wrap:wrap;gap:8px 20px}
+.condbox{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(220px,100%),1fr));gap:8px}
+.condbox label{display:flex;gap:8px;align-items:center;border:1px solid var(--line);border-radius:12px;padding:8px 10px;color:var(--ink);font-size:14px;margin:0}
+.condbox small{color:var(--sub);margin-left:auto}
+.savebar{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);padding:10px max(3vw,12px);z-index:10}
+.savebar .row{max-width:1180px;margin:0 auto}
+.dirty{color:var(--acc);font-weight:700}
+/* 質問項目 */
+.item{border:1px solid var(--line);border-radius:14px;padding:10px 12px;margin-top:10px;background:var(--bg)}
+.item.pagehead{margin-top:22px}
+.ihead{display:grid;grid-template-columns:34px 130px 70px minmax(150px,1fr) minmax(150px,1fr) auto auto;gap:8px;align-items:end}
+@media(max-width:860px){.ihead{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.inum{font-weight:800;color:var(--sub);align-self:center}
+.iparams{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(180px,100%),1fr));gap:8px;margin-top:8px}
+.ibtns{display:flex;gap:4px}
+.pagelabel{font-weight:800;margin:20px 0 -4px;color:var(--acc2)}
+/* データ */
+.scroll{overflow:auto;max-height:60vh;border:1px solid var(--line);border-radius:12px}
+table{border-collapse:collapse;font-size:13px;white-space:nowrap;width:100%}
+td,th{border-bottom:1px solid var(--line);padding:6px 10px;text-align:left}
+th{position:sticky;top:0;background:var(--card);z-index:1}
+td.n{text-align:right;font-variant-numeric:tabular-nums}
+tbody tr{cursor:pointer}tbody tr:hover{background:var(--soft)}tbody tr.sel{background:var(--soft)}
+.kv{display:grid;grid-template-columns:minmax(140px,max-content) 1fr;gap:2px 16px;font-size:13px}
+.kv dt{color:var(--sub)}.kv dd{margin:0;word-break:break-all}
+.counts{display:flex;flex-wrap:wrap;gap:8px 22px}
+.counts div{font-size:13px;color:var(--sub)}.counts b{display:block;font-size:24px;color:var(--ink);font-variant-numeric:tabular-nums}
+.url{font-family:ui-monospace,monospace;font-size:12px}
+</style>
+</head>
+<body>
+<main>
+<h1>パペットダンス課題｜実験者用</h1>
+<p class="lead">実験の設定・質問項目の編集・取得したデータの確認ができます。保存した設定は、次に被験者用ページを開いた参加者から使われます。</p>
+
+<div class="card">
+<h2>保存先への接続</h2>
+<div class="grid">
+<div style="grid-column:span 2;min-width:min(100%,420px)"><label for="api">Apps Script のウェブアプリ URL（…/exec）</label><input type="url" id="api" placeholder="https://script.google.com/macros/s/…/exec"></div>
+<div><label for="key">実験者用パスワード</label><input type="password" id="key" autocomplete="current-password"></div>
+</div>
+<div class="row" style="margin-top:10px;gap:16px"><button class="pri" id="connect">接続する</button><label class="chk"><input type="checkbox" id="remember" checked>このパソコンに覚えておく</label><span class="note" id="connMsg" style="margin:0"></span></div>
+</div>
+
+<div class="tabs" role="tablist">
+<button class="on" data-tab="set" role="tab">実験の設定</button>
+<button data-tab="items" role="tab">質問項目</button>
+<button data-tab="data" role="tab">データ</button>
+</div>
+
+<!-- ============ 実験の設定 ============ -->
+<section id="tab_set">
+<div class="card">
+<h2>被験者用ページ</h2>
+<div class="row"><input type="text" id="subjUrl" class="url" readonly style="flex:1;min-width:240px"><button id="copyUrl">コピー</button><button id="openSubj">開く</button><button id="openDemo">デモで試す</button></div>
+<p class="note">このURLには保存先が含まれているので、被験者用ページのファイルを書き換えずに使えます。「デモで試す」は、設定のモードに関係なくデモモードで開きます（データには mode=demo と記録されます）。</p>
+</div>
+
+<div class="card">
+<h2>モード</h2>
+<div class="radios">
+<label class="chk"><input type="radio" name="mode" value="experiment">実験モード（終了時は「おつかれさまでした」だけを表示）</label>
+<label class="chk"><input type="radio" name="mode" value="demo">デモモード（同期の結果も表示・中止ボタンあり）</label>
+</div>
+</div>
+
+<div class="card">
+<h2>条件</h2>
+<div class="radios">
+<label class="chk"><input type="radio" name="assign" value="fixed">すべての参加者を同じ条件にする</label>
+<label class="chk"><input type="radio" name="assign" value="balanced">選んだ条件から自動で割り当てる（人数が少ない条件を優先）</label>
+</div>
+<div id="fixedBox" style="margin-top:10px;max-width:360px"><label for="fixedCond">条件</label><select id="fixedCond"></select></div>
+<div id="balBox" style="margin-top:10px"><label>割り当てる条件</label><div class="condbox" id="condBox"></div>
+<p class="note">右の数字は、データ画面で読み込んだ「実験モード・完了」の人数です。割り当ては、完了した人と開始60分以内の人を数えて行います。</p></div>
+</div>
+
+<div class="card">
+<h2>動きと背景</h2>
+<label>動きの種類</label><div class="chips" id="chorChips"></div>
+<label style="margin-top:14px">背景</label><div class="chips" id="bgChips"></div>
+</div>
+
+<div class="card">
+<h2>課題の設定</h2>
+<div class="grid">
+<div><label for="bpm">テンポ（BPM）</label><div class="pair"><input type="range" id="bpmr" min="60" max="170" step="1"><input type="number" id="bpm" min="40" max="200"></div></div>
+<div><label for="dur">課題時間（秒）</label><input type="number" id="dur" min="5" max="900">
+<div class="row" style="margin-top:6px"><button class="sm" data-d="30">30秒</button><button class="sm" data-d="60">1分</button><button class="sm" data-d="90">1分半</button><button class="sm" data-d="120">2分</button><button class="sm" data-d="180">3分</button></div></div>
+<div><label for="prep">準備時間（秒）</label><input type="number" id="prep" min="2" max="30"><p class="note">カウントダウンのあいだ、テンポの音が鳴ります。</p></div>
+<div><label for="nextPid">参加者ID（被験者用ページに最初から入れておく値）</label><input type="text" id="nextPid" placeholder="空欄なら参加者が入力"></div>
+<div><label for="devtype">シンクロしない1匹のずれ方</label><select id="devtype"></select></div>
+<div><label for="hpos">人間アバターの位置</label><select id="hpos"><option value="center">中央に固定</option><option value="cb">位置もカウンターバランス</option></select></div>
+</div>
+<div class="row" style="gap:20px;margin-top:14px">
+<label class="chk"><input type="checkbox" id="snd">ビート音を鳴らす</label>
+<label class="chk"><input type="checkbox" id="mini">参加中にカメラ映像を小窓で出す</label>
+<label class="chk"><input type="checkbox" id="bar">残り時間のバーを出す</label>
+<label class="chk"><input type="checkbox" id="fullscreen">課題のとき自動で全画面にする</label>
+</div>
+</div>
+
+<div class="card">
+<h2>記録</h2>
+<label class="chk"><input type="checkbox" id="saveMotion">参加条件では、動きの時系列（約30行/秒）も motion シートに保存する</label>
+<p class="note">1人1分で約1,800行です。スプレッドシートの上限（1,000万セル）に対して、数百人までは収まります。</p>
+</div>
+
+<div class="card">
+<h2>説明文（課題の前に参加者に見せる文）</h2>
+<div class="grid">
+<div><label for="instrPart">参加条件</label><textarea id="instrPart"></textarea></div>
+<div><label for="instrWatch">見ているだけ条件</label><textarea id="instrWatch"></textarea></div>
+</div>
+</div>
+</section>
+
+<!-- ============ 質問項目 ============ -->
+<section id="tab_items" class="hide">
+<div class="card">
+<h2>質問項目</h2>
+<p class="note" style="margin-top:0">上から順に表示されます。<b>ページ</b>が同じ項目は1つの画面にまとめて出ます。文言の中の <b>{target}</b> は、「集団の中の一匹」（ずれ条件ではずれ役、シンクロ条件では無作為に選んだ1匹）の名前に置き換わり、その画面の上にパペットの絵が出ます。<b>ID</b>はスプレッドシートの列名（q_ID）になるので、データを取り始めた後は変えないでください。</p>
+<div id="itemList"></div>
+<div class="row" style="margin-top:14px"><button id="addItem">＋ 項目を追加</button><button id="resetItems">初期の項目に戻す</button><button id="previewItems">デモで表示を確かめる</button></div>
+</div>
+</section>
+
+<!-- ============ データ ============ -->
+<section id="tab_data" class="hide">
+<div class="card">
+<div class="row"><button class="pri" id="loadData">データを読み込む</button>
+<label class="chk" style="margin-left:8px">モード <select id="fMode" style="width:auto"><option value="experiment">実験モードのみ</option><option value="demo">デモのみ</option><option value="">すべて</option></select></label>
+<label class="chk">条件 <select id="fCond" style="width:auto"><option value="">すべて</option></select></label>
+<label class="chk"><input type="checkbox" id="fDone" checked>課題を最後まで終えた人のみ</label>
+<button id="dlCsv">CSVで保存（絞り込み後）</button><span class="note" id="dataMsg" style="margin:0"></span></div>
+<div class="counts" id="counts" style="margin-top:14px"></div>
+</div>
+<div class="card">
+<div class="scroll"><table id="dataTbl"></table></div>
+<p class="note">行をクリックすると、その参加者のすべての項目を下に表示します。</p>
+</div>
+<div class="card hide" id="detailCard"><h2 id="detailTitle"></h2><dl class="kv" id="detail"></dl></div>
+</section>
+
+</main>
+<div class="savebar"><div class="row"><button class="pri" id="save">設定を保存する</button><span class="note" id="saveMsg" style="margin:0"></span></div></div>
+<script>
+{
+/* ============ 保存先の初期値（書いておくと入力欄に最初から入ります） ============ */
+const GAS_URL='';
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+/* ================= 共有の定義（被験者用・実験者用の両方で同じもの） ================= */
+const COND_INFO={part_sync:{part:1,dev:0,name:'参加・全員シンクロ'},part_dev:{part:1,dev:1,name:'参加・1匹ずれ'},watch_sync:{part:0,dev:0,name:'見るだけ・全員シンクロ'},watch_dev:{part:0,dev:1,name:'見るだけ・1匹ずれ'}};
+const CHOR_NAMES={bounce:'弾むだけ',sway:'左右にゆれる',arms:'両手を上げ下げ',clap:'頭上で手拍子',combo:'腕ふり→手拍子（組み合わせ）',wave:'横に広げてウェーブ'};
+const DEV_NAMES={tempo:'テンポが違う（15%速い）',phase:'半拍ずれている',free:'自分勝手（タイミングがふらふら）',move:'別の振付を踊る'};
+const ITEM_TYPES={note:'説明文（回答なし）',likert:'段階評定',choice:'選択肢（1つ選ぶ）',text:'自由記述',stars:'⭐の分配（4匹）',puppets:'パペットを選ぶ',ios:'円の重なり（自分とグループ）'};
+const ITEM_SHOW={all:'全員',part:'参加条件のみ',watch:'見ているだけ条件のみ',dev:'1匹ずれ条件のみ',sync:'全員シンクロ条件のみ'};
+const L7={points:7,left:'まったくあてはまらない',right:'とてもよくあてはまる'};
+// 質問項目の初期値。{target} は「集団の中の一匹」（ずれ条件ではずれ役、シンクロ条件では無作為の1匹）の名前に置き換わる
+const DEFAULT_ITEMS=[
+ {id:'intro1',page:'1',type:'note',text:'パペットたちについて、いくつか質問します。思ったとおりに答えてください。'},
+ {id:'star',page:'1',type:'stars',text:'⭐を10個、4匹に好きなように分けてください。',total:10,req:true,show:'all'},
+ {id:'what_do',page:'1',type:'choice',text:'{target}について、次の練習ではどうしたらいいと思いますか。',options:['動きを教えてあげる','次はお休みしてもらう','そのままでいい'],req:true,show:'all'},
+ {id:'invite',page:'1',type:'puppets',text:'次も一緒に踊るなら、どの子を誘いますか。2匹選んでください。',min:2,max:2,none:'',req:true,show:'all'},
+ {id:'like_t',page:'2',type:'likert',text:'{target}が好きだ',...L7,req:true,show:'all'},
+ {id:'stay_t',page:'2',type:'likert',text:'{target}に、このグループにいてほしい',...L7,req:true,show:'all'},
+ {id:'skill_t',page:'2',type:'likert',text:'{target}は踊りが上手だ',...L7,req:true,show:'all'},
+ {id:'intent_t',page:'2',type:'likert',text:'{target}は、わざとずれていたと思う',...L7,req:true,show:'all'},
+ {id:'annoy_t',page:'2',type:'likert',text:'{target}を見ていて、いらいらした',...L7,req:true,show:'all'},
+ {id:'cohesion',page:'3',type:'likert',text:'このグループはまとまっていた',...L7,req:true,show:'all'},
+ {id:'friendly',page:'3',type:'likert',text:'このパペットたちは仲が良さそうだった',...L7,req:true,show:'all'},
+ {id:'pleasant_g',page:'3',type:'likert',text:'このグループの踊りは、見ていて心地よかった',...L7,req:true,show:'all'},
+ {id:'member',page:'4',type:'likert',text:'私はこのグループの一員だと感じた',...L7,req:true,show:'all'},
+ {id:'ios',page:'4',type:'ios',text:'あなたとこのグループの関係にいちばん近い図を選んでください。',req:true,show:'all'},
+ {id:'enjoy',page:'4',type:'likert',text:'私は楽しかった',...L7,req:true,show:'all'},
+ {id:'comfort',page:'4',type:'likert',text:'私は心地よかった',...L7,req:true,show:'all'},
+ {id:'selfsync',page:'4',type:'likert',text:'自分はうまく動きを合わせられた',...L7,req:true,show:'part'},
+ {id:'norm_should',page:'5',type:'likert',text:'このグループでは、みんなが動きを合わせるべきだ',...L7,req:true,show:'all'},
+ {id:'norm_expect',page:'5',type:'likert',text:'みんなそろって踊るだろうと思っていた',...L7,req:true,show:'all'},
+ {id:'reputation',page:'5',type:'likert',text:'ずれている子がいると、グループ全体がよく見えない',...L7,req:true,show:'all'},
+ {id:'sync_amount',page:'6',type:'likert',text:'全体として、パペットたちはどのくらいそろって踊っていましたか',points:7,left:'まったくそろっていなかった',right:'とてもそろっていた',req:true,show:'all'},
+ {id:'dev_detect',page:'6',type:'puppets',text:'動きが合っていない子はいましたか。いた場合はその子を選んでください。',min:1,max:1,none:'いなかった',req:true,show:'all'},
+ {id:'purpose',page:'6',type:'text',text:'この実験は何を調べていると思いましたか（自由にお書きください）。',req:false,show:'all'},
+ {id:'dance_exp',page:'7',type:'choice',text:'ダンスの経験はありますか',options:['ない','少しある','ある'],req:true,show:'all'},
+ {id:'music_exp',page:'7',type:'choice',text:'楽器や歌など、音楽の経験はありますか',options:['ない','少しある','ある'],req:true,show:'all'},
+ {id:'shy',page:'7',type:'likert',text:'カメラの前で踊るのは恥ずかしかった',...L7,req:true,show:'part'}
+];
+const DEFAULT_SETTINGS={
+ mode:'experiment',assign:'balanced',fixedCond:'part_sync',conds:['part_sync','part_dev','watch_sync','watch_dev'],
+ chor:'combo',bg:'theater',bpm:110,dur:60,prep:5,nextPid:'',devtype:'tempo',hpos:'center',
+ snd:true,mini:false,bar:true,fullscreen:true,saveMotion:true,
+ instrPart:'これから、パペットたちと一緒に踊ってもらいます。カメラの前に立ち、画面の中のパペットたちに合わせて体を動かしてください。',
+ instrWatch:'これから、パペットたちが踊る様子を見てもらいます。画面をよく見ていてください。',
+ items:DEFAULT_ITEMS,updated:''};
+function normalizeSettings(s){
+  const o=JSON.parse(JSON.stringify(DEFAULT_SETTINGS));
+  if(s&&typeof s==='object')for(const k in s)if(s[k]!==undefined&&s[k]!==null)o[k]=s[k];
+  if(!Array.isArray(o.items)||!o.items.length)o.items=JSON.parse(JSON.stringify(DEFAULT_ITEMS));
+  if(!Array.isArray(o.conds)||!o.conds.length)o.conds=DEFAULT_SETTINGS.conds.slice();
+  return o;
+}
+// 保存先（Apps Script）との通信
+async function apiCall(api,opt){
+  const ac=new AbortController(),tm=setTimeout(()=>ac.abort(),opt.timeout||20000);
+  try{
+    let r;
+    if(opt.post)r=await fetch(api,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(opt.post),redirect:'follow',signal:ac.signal});
+    else r=await fetch(api+(api.includes('?')?'&':'?')+new URLSearchParams(opt.get),{redirect:'follow',signal:ac.signal});
+    return await r.json();
+  }finally{clearTimeout(tm);}
+}
+
+const TAU=Math.PI*2;
+const hsh=(i,seed)=>{const x=Math.sin(i*127.1+seed*311.7)*43758.5453;return x-Math.floor(x);};
+const BGS={theater:'夜の劇場',curtain:'人形劇の舞台',meadow:'昼の野原',room:'子ども部屋',dusk:'夕暮れの森',plain:'無地（シンプル）'};
+const lg=(x,x0,y0,x1,y1,st)=>{const g=x.createLinearGradient(x0,y0,x1,y1);st.forEach(([o,c])=>g.addColorStop(o,c));return g;};
+function paintBG(x,W,H,bg){
+  const fill=(st,y0,y1)=>{x.fillStyle=lg(x,0,y0,0,y1,st);x.fillRect(0,y0,W,y1-y0);};
+  const spot=(cx,cy,r,a)=>{const g=x.createRadialGradient(cx,cy,1,cx,cy,r);g.addColorStop(0,`rgba(255,244,220,${a})`);g.addColorStop(1,'rgba(255,244,220,0)');x.fillStyle=g;x.fillRect(0,0,W,H);};
+  const planks=(y0,col,n,vx)=>{x.strokeStyle=col;x.lineWidth=Math.max(1,H/400);x.beginPath();
+    for(let k=1;k<=n;k++){const y=y0+(H-y0)*Math.pow(k/n,1.7);x.moveTo(0,y);x.lineTo(W,y);}
+    for(let i=-14;i<=14;i++){x.moveTo(W/2+i*W*0.05,y0);x.lineTo(W/2+i*W*vx,H);}x.stroke();};
+  const fold=(x0,x1,n,c0,c1)=>{const g=x.createLinearGradient(x0,0,x1,0);for(let i=0;i<=n;i++)g.addColorStop(i/n,i%2?c1:c0);return g;};
+  if(bg==='curtain'){
+    x.fillStyle=fold(0,W,40,'#3a0d16','#5c1824');x.fillRect(0,0,W,H*0.54);
+    fill([[0,'#6b4223'],[1,'#a8733f']],H*0.54,H);planks(H*0.54,'rgba(50,25,8,.35)',9,0.17);
+    x.fillStyle='#3b230f';x.fillRect(0,H*0.532,W,H*0.012);
+    spot(W/2,H*0.78,W*0.5,0.38);
+    [-1,1].forEach(d=>{x.save();if(d>0){x.translate(W,0);x.scale(-1,1);}
+      x.beginPath();x.moveTo(0,0);x.lineTo(W*0.13,0);x.quadraticCurveTo(W*0.06,H*0.35,W*0.045,H*0.55);x.quadraticCurveTo(W*0.06,H*0.8,W*0.09,H);x.lineTo(0,H);x.closePath();
+      x.fillStyle=fold(0,W*0.13,8,'#6e1422','#a8253a');x.fill();
+      x.fillStyle='#d9a441';x.beginPath();x.ellipse(W*0.05,H*0.55,W*0.022,H*0.02,0,0,TAU);x.fill();x.restore();});
+    x.fillStyle=fold(0,W,30,'#7a1626','#a3243a');x.fillRect(0,0,W,H*0.08);
+    const n=14,w=W/n;x.beginPath();for(let i=0;i<n;i++){x.moveTo(i*w+w,H*0.08);x.arc(i*w+w/2,H*0.08,w/2,0,Math.PI);}x.fill();
+    x.strokeStyle='#d9a441';x.lineWidth=H*0.008;x.beginPath();x.moveTo(0,H*0.074);x.lineTo(W,H*0.074);x.stroke();
+  }else if(bg==='meadow'){
+    fill([[0,'#7cc4ef'],[1,'#d6f0fb']],0,H*0.56);
+    const sun=x.createRadialGradient(W*0.83,H*0.15,1,W*0.83,H*0.15,H*0.22);sun.addColorStop(0,'rgba(255,252,225,1)');sun.addColorStop(0.3,'rgba(255,240,170,.9)');sun.addColorStop(1,'rgba(255,240,170,0)');x.fillStyle=sun;x.fillRect(0,0,W,H*0.56);
+    const cloud=(cx,cy,r0)=>{x.fillStyle='rgba(255,255,255,.93)';x.beginPath();[[0,0,1],[-0.9,0.15,0.7],[0.9,0.15,0.75],[-0.4,-0.35,0.7],[0.45,-0.3,0.65]].forEach(([a,b,r])=>{x.moveTo(cx+a*r0+r*r0,cy+b*r0);x.arc(cx+a*r0,cy+b*r0,r*r0,0,TAU);});x.fill();};
+    cloud(W*0.18,H*0.14,H*0.05);cloud(W*0.5,H*0.09,H*0.035);cloud(W*0.66,H*0.25,H*0.04);
+    const hill=(y,amp,col,ph)=>{x.fillStyle=col;x.beginPath();x.moveTo(0,H*0.6);for(let i=0;i<=40;i++){const t=i/40;x.lineTo(t*W,y-amp*Math.sin(t*TAU+ph)-amp*0.5*Math.sin(t*Math.PI*5+ph*2));}x.lineTo(W,H*0.6);x.closePath();x.fill();};
+    hill(H*0.47,H*0.04,'#a9d58a',0.6);hill(H*0.52,H*0.03,'#8cc56c',2.1);
+    fill([[0,'#7fbf5b'],[1,'#5c9c3f']],H*0.55,H);
+    x.strokeStyle='rgba(60,110,40,.45)';x.lineWidth=Math.max(1,H/450);x.beginPath();
+    for(let i=0;i<170;i++){const xx=hsh(i,9)*W,yy=H*0.58+hsh(i,11)*H*0.42,l=H*0.012*(0.5+yy/H);x.moveTo(xx,yy);x.lineTo(xx+(hsh(i,13)-0.5)*l,yy-l);}x.stroke();
+    for(let i=0;i<90;i++){const xx=hsh(i,3)*W,yy=H*0.58+Math.pow(hsh(i,5),0.8)*H*0.42,r=H*(0.004+0.007*(yy/H-0.55));
+      x.fillStyle=['#ffffff','#ffe36e','#ffb3c7','#ffffff'][i%4];x.beginPath();x.arc(xx,yy,r,0,TAU);x.fill();}
+  }else if(bg==='room'){
+    fill([[0,'#fff3dc'],[1,'#f6dfb8']],0,H*0.56);
+    x.fillStyle='rgba(235,170,130,.28)';for(let r=0;r<8;r++)for(let c=0;c<26;c++){x.beginPath();x.arc((c+(r%2)*0.5)/26*W,H*(0.04+r*0.065),H*0.006,0,TAU);x.fill();}
+    const wx=W*0.63,wy=H*0.09,ww=W*0.2,wh=H*0.3;
+    x.fillStyle=lg(x,0,wy,0,wy+wh,[[0,'#9fd6f5'],[1,'#e2f4fc']]);x.fillRect(wx,wy,ww,wh);
+    x.fillStyle='rgba(255,255,255,.9)';x.beginPath();x.ellipse(wx+ww*0.3,wy+wh*0.3,ww*0.12,wh*0.07,0,0,TAU);x.ellipse(wx+ww*0.4,wy+wh*0.25,ww*0.1,wh*0.08,0,0,TAU);x.fill();
+    x.strokeStyle='#ffffff';x.lineWidth=H*0.014;x.strokeRect(wx,wy,ww,wh);x.beginPath();x.moveTo(wx+ww/2,wy);x.lineTo(wx+ww/2,wy+wh);x.moveTo(wx,wy+wh/2);x.lineTo(wx+ww,wy+wh/2);x.stroke();
+    x.fillStyle='#f2b5bd';[wx-ww*0.16,wx+ww+ww*0.02].forEach(cx=>{x.beginPath();x.moveTo(cx,wy-H*0.02);x.lineTo(cx+ww*0.14,wy-H*0.02);x.quadraticCurveTo(cx+ww*0.07,wy+wh*0.6,cx+ww*0.12,wy+wh+H*0.03);x.lineTo(cx,wy+wh+H*0.03);x.closePath();x.fill();});
+    const px=W*0.15,py=H*0.12,pw=W*0.12,ph=H*0.17;x.fillStyle='#c28a4e';x.fillRect(px-H*0.012,py-H*0.012,pw+H*0.024,ph+H*0.024);
+    x.fillStyle='#bfe3f2';x.fillRect(px,py,pw,ph);x.fillStyle='#8cc56c';x.beginPath();x.moveTo(px,py+ph);x.quadraticCurveTo(px+pw*0.4,py+ph*0.45,px+pw,py+ph*0.7);x.lineTo(px+pw,py+ph);x.fill();
+    x.fillStyle='#ffd166';x.beginPath();x.arc(px+pw*0.75,py+ph*0.28,ph*0.1,0,TAU);x.fill();
+    fill([[0,'#d8a468'],[1,'#c08548']],H*0.56,H);planks(H*0.56,'rgba(110,65,25,.3)',8,0.18);
+    x.fillStyle='#fffaf0';x.fillRect(0,H*0.54,W,H*0.025);x.fillStyle='rgba(0,0,0,.07)';x.fillRect(0,H*0.565,W,H*0.008);
+    x.fillStyle='#e7a4a1';x.beginPath();x.ellipse(W/2,H*0.86,W*0.44,H*0.11,0,0,TAU);x.fill();
+    x.strokeStyle='rgba(255,255,255,.6)';x.lineWidth=H*0.008;x.beginPath();x.ellipse(W/2,H*0.86,W*0.4,H*0.085,0,0,TAU);x.stroke();
+  }else if(bg==='dusk'){
+    fill([[0,'#2a1c4e'],[0.45,'#8e3f78'],[0.8,'#e2766b'],[1,'#f6b26b']],0,H*0.55);
+    const sn=x.createRadialGradient(W*0.3,H*0.52,1,W*0.3,H*0.52,H*0.25);sn.addColorStop(0,'rgba(255,225,155,1)');sn.addColorStop(0.25,'rgba(255,200,120,.8)');sn.addColorStop(1,'rgba(255,200,120,0)');x.fillStyle=sn;x.fillRect(0,0,W,H*0.55);
+    x.fillStyle='rgba(255,255,255,.8)';for(let i=0;i<40;i++){x.beginPath();x.arc(hsh(i,21)*W,hsh(i,23)*H*0.25,H*0.002*(1+hsh(i,25)),0,TAU);x.fill();}
+    const trees=(base,hmax,col,seed,n)=>{x.fillStyle=col;x.beginPath();for(let i=0;i<n;i++){const cx=(i+hsh(i,seed)*0.6)/n*W,h=hmax*(0.55+0.45*hsh(i,seed+1)),w=h*0.32;x.moveTo(cx,base-h);x.lineTo(cx+w,base);x.lineTo(cx-w,base);x.closePath();}x.fill();};
+    trees(H*0.555,H*0.2,'#4a2f5e',31,22);trees(H*0.56,H*0.3,'#2e1d3f',41,13);
+    fill([[0,'#3d2c4f'],[1,'#6a5480']],H*0.55,H);
+    spot(W/2,H*0.8,W*0.5,0.24);
+    for(let i=0;i<14;i++){const xx=hsh(i,51)*W,yy=H*(0.3+hsh(i,53)*0.4),r=H*0.02,g=x.createRadialGradient(xx,yy,0,xx,yy,r);g.addColorStop(0,'rgba(255,240,150,.9)');g.addColorStop(1,'rgba(255,240,150,0)');x.fillStyle=g;x.fillRect(xx-r,yy-r,2*r,2*r);}
+  }else if(bg==='plain'){
+    fill([[0,'#ecebf0'],[1,'#dedde5']],0,H*0.55);fill([[0,'#cfced8'],[1,'#c2c1cc']],H*0.55,H);
+  }else{
+    const g=x.createLinearGradient(0,0,0,H);g.addColorStop(0,'#2b2238');g.addColorStop(0.5,'#43365a');g.addColorStop(0.505,'#6a5887');g.addColorStop(1,'#9482b3');
+    x.fillStyle=g;x.fillRect(0,0,W,H);spot(W/2,H*0.7,W*0.6,0.3);
+  }
+}
+
+/* ================= 状態 ================= */
+const E={api:'',key:'',s:normalizeSettings(null),data:null,dirty:false,sel:-1};
+const LS=(k,v)=>{try{if(v===undefined)return JSON.parse(localStorage.getItem(k)||'null');if(v===null)localStorage.removeItem(k);else localStorage.setItem(k,JSON.stringify(v));}catch(e){return null;}};
+function setDirty(d=true){E.dirty=d;$('saveMsg').innerHTML=d?'<span class="dirty">保存していない変更があります</span>':(E.s.updated?`保存済み（最終更新 ${new Date(E.s.updated).toLocaleString('ja-JP')}）`:'');}
+window.addEventListener('beforeunload',e=>{if(E.dirty){e.preventDefault();e.returnValue='';}});
+
+/* ================= 接続 ================= */
+function init(){
+  const saved=LS('pdance_exp_conn')||{};
+  $('api').value=saved.api||GAS_URL||'';$('key').value=saved.key||'';
+  buildStatic();fillForm();renderItems();updateUrls();
+  if($('api').value&&$('key').value)connect();
+}
+async function connect(){
+  E.api=$('api').value.trim();E.key=$('key').value;
+  if(!/^https:\/\/script\.google(usercontent)?\.com\//.test(E.api)&&!/^https?:\/\/(localhost|127\.0\.0\.1)/.test(E.api)){$('connMsg').innerHTML='<span class="bad">URLの形式が違うようです（https://script.google.com/macros/s/…/exec）。</span>';return;}
+  $('connMsg').textContent='接続しています…';
+  try{
+    const p=await apiCall(E.api,{get:{action:'ping',key:E.key}});
+    if(!p.ok)throw new Error(p.error||'');
+    if(!p.admin){$('connMsg').innerHTML='<span class="bad">パスワードが違います。</span>';return;}
+    if($('remember').checked)LS('pdance_exp_conn',{api:E.api,key:E.key});else LS('pdance_exp_conn',null);
+    const r=await apiCall(E.api,{get:{action:'settings'}});
+    E.s=normalizeSettings(r.settings);fillForm();renderItems();updateUrls();setDirty(false);
+    $('connMsg').innerHTML=`<span class="ok">接続しました。</span>${r.settings?'':'まだ設定が保存されていないので、初期設定を表示しています。'}`;
+    loadData(true);
+  }catch(e){$('connMsg').innerHTML='<span class="bad">接続できませんでした。URL・デプロイの「アクセスできるユーザー：全員」を確認してください。</span>';}
+}
+$('connect').addEventListener('click',connect);
+$('key').addEventListener('keydown',e=>{if(e.key==='Enter')connect();});
+
+/* ================= タブ ================= */
+document.querySelectorAll('[data-tab]').forEach(b=>b.addEventListener('click',()=>{
+  document.querySelectorAll('[data-tab]').forEach(x=>x.classList.toggle('on',x===b));
+  ['set','items','data'].forEach(t=>$('tab_'+t).classList.toggle('hide',t!==b.dataset.tab));
+  $('save').parentElement.parentElement.classList.toggle('hide',b.dataset.tab==='data');
+}));
+
+/* ================= 設定フォーム ================= */
+function buildStatic(){
+  $('fixedCond').innerHTML=Object.entries(COND_INFO).map(([k,v])=>`<option value="${k}">${v.name}</option>`).join('');
+  $('devtype').innerHTML=Object.entries(DEV_NAMES).map(([k,v])=>`<option value="${k}">${v}</option>`).join('');
+  $('fCond').innerHTML='<option value="">すべて</option>'+Object.entries(COND_INFO).map(([k,v])=>`<option value="${k}">${v.name}</option>`).join('');
+}
+function counts(){const c={};if(E.data){const H=E.data.header,ic=H.indexOf('condition'),im=H.indexOf('mode'),id=H.indexOf('completed');
+  E.data.rows.forEach(r=>{if(r[im]==='experiment'&&+r[id]===1)c[r[ic]]=(c[r[ic]]||0)+1;});}return c;}
+function fillForm(){
+  const s=E.s,c=counts();
+  document.querySelectorAll('[name=mode]').forEach(r=>r.checked=r.value===s.mode);
+  document.querySelectorAll('[name=assign]').forEach(r=>r.checked=r.value===s.assign);
+  $('fixedCond').value=s.fixedCond;
+  $('condBox').innerHTML=Object.entries(COND_INFO).map(([k,v])=>`<label><input type="checkbox" value="${k}" ${s.conds.includes(k)?'checked':''}>${v.name}<small>${E.data?(c[k]||0)+'人':''}</small></label>`).join('');
+  $('fixedBox').classList.toggle('hide',s.assign!=='fixed');$('balBox').classList.toggle('hide',s.assign==='fixed');
+  $('chorChips').innerHTML=Object.entries(CHOR_NAMES).map(([k,v])=>`<button type="button" data-chor="${k}" class="${k===s.chor?'on':''}">${v}</button>`).join('');
+  $('bgChips').innerHTML=Object.entries(BGS).map(([k,v])=>`<button type="button" class="bgchip${k===s.bg?' on':''}" data-bg="${k}"><canvas width="224" height="126"></canvas>${v}</button>`).join('');
+  $('bgChips').querySelectorAll('canvas').forEach(cv=>{const x=cv.getContext('2d');x.scale(2,2);paintBG(x,112,63,cv.parentElement.dataset.bg);});
+  ['bpm','dur','prep','nextPid','devtype','hpos','instrPart','instrWatch'].forEach(k=>$(k).value=s[k]??'');$('bpmr').value=s.bpm;
+  ['snd','mini','bar','fullscreen','saveMotion'].forEach(k=>$(k).checked=!!s[k]);
+}
+function readForm(){
+  const s=E.s;
+  s.mode=(document.querySelector('[name=mode]:checked')||{}).value||'experiment';
+  s.assign=(document.querySelector('[name=assign]:checked')||{}).value||'balanced';
+  s.fixedCond=$('fixedCond').value;s.conds=[...$('condBox').querySelectorAll('input:checked')].map(i=>i.value);
+  s.bpm=Math.max(40,Math.min(200,+$('bpm').value||110));s.dur=Math.max(5,Math.min(900,+$('dur').value||60));s.prep=Math.max(2,Math.min(30,+$('prep').value||5));
+  ['nextPid','devtype','hpos','instrPart','instrWatch'].forEach(k=>s[k]=$(k).value);
+  ['snd','mini','bar','fullscreen','saveMotion'].forEach(k=>s[k]=$(k).checked);
+}
+$('tab_set').addEventListener('input',e=>{
+  if(e.target.id==='bpmr')$('bpm').value=$('bpmr').value;if(e.target.id==='bpm')$('bpmr').value=$('bpm').value;
+  readForm();setDirty();
+  if(e.target.name==='assign'){$('fixedBox').classList.toggle('hide',E.s.assign!=='fixed');$('balBox').classList.toggle('hide',E.s.assign==='fixed');}
+});
+$('tab_set').addEventListener('change',()=>{readForm();setDirty();});
+document.addEventListener('click',e=>{
+  const b=e.target.closest('[data-chor],[data-bg],[data-d]');if(!b)return;
+  if(b.dataset.chor)E.s.chor=b.dataset.chor;else if(b.dataset.bg)E.s.bg=b.dataset.bg;else{$('dur').value=b.dataset.d;readForm();}
+  document.querySelectorAll('[data-chor]').forEach(x=>x.classList.toggle('on',x.dataset.chor===E.s.chor));
+  document.querySelectorAll('[data-bg]').forEach(x=>x.classList.toggle('on',x.dataset.bg===E.s.bg));setDirty();
+});
+
+/* ================= 被験者用ページのURL ================= */
+function subjBase(){const h=location.href.split('#')[0].split('?')[0];return /experimenter\.html$/.test(h)?h.replace(/experimenter\.html$/,'subject.html'):new URL('subject.html',h).href;}
+function subjUrl(demo){const api=$('api').value.trim();const q=new URLSearchParams();if(api)q.set('api',api);if(demo)q.set('demo','1');const qs=q.toString();return subjBase()+(qs?'?'+qs:'');}
+function updateUrls(){$('subjUrl').value=subjUrl(false);}
+$('api').addEventListener('input',updateUrls);
+$('copyUrl').addEventListener('click',async()=>{try{await navigator.clipboard.writeText($('subjUrl').value);$('copyUrl').textContent='コピーしました';setTimeout(()=>$('copyUrl').textContent='コピー',1500);}catch(e){$('subjUrl').select();}});
+$('openSubj').addEventListener('click',()=>{if(E.dirty&&!confirm('保存していない変更があります。保存前の設定で開きますか？'))return;window.open(subjUrl(false),'_blank');});
+$('openDemo').addEventListener('click',()=>{if(E.dirty&&!confirm('保存していない変更があります。保存前の設定で開きますか？'))return;window.open(subjUrl(true),'_blank');});
+$('previewItems').addEventListener('click',()=>$('openDemo').click());
+
+/* ================= 質問項目エディタ ================= */
+const NEWITEM=()=>({id:'item'+(E.s.items.length+1),page:String(E.s.items.length?E.s.items[E.s.items.length-1].page:'1'),type:'likert',text:'',points:7,left:'まったくあてはまらない',right:'とてもよくあてはまる',req:true,show:'all'});
+function renderItems(){
+  const L=$('itemList');L.innerHTML='';let lastPage=null;
+  E.s.items.forEach((it,i)=>{
+    if(String(it.page)!==lastPage){lastPage=String(it.page);L.insertAdjacentHTML('beforeend',`<p class="pagelabel">ページ ${esc(it.page)}</p>`);}
+    const d=document.createElement('div');d.className='item';d.dataset.i=i;
+    const typeOpts=Object.entries(ITEM_TYPES).map(([k,v])=>`<option value="${k}" ${k===it.type?'selected':''}>${v}</option>`).join('');
+    const showOpts=Object.entries(ITEM_SHOW).map(([k,v])=>`<option value="${k}" ${k===(it.show||'all')?'selected':''}>${v}</option>`).join('');
+    let params='';
+    if(it.type==='likert')params=`<div><label>段階数</label><input type="number" data-f="points" min="2" max="11" value="${esc(it.points??7)}"></div><div><label>左端のことば</label><input type="text" data-f="left" value="${esc(it.left)}"></div><div><label>右端のことば</label><input type="text" data-f="right" value="${esc(it.right)}"></div>`;
+    if(it.type==='choice')params=`<div style="grid-column:1/-1"><label>選択肢（1行に1つ）</label><textarea data-f="options">${esc((it.options||[]).join('\n'))}</textarea></div>`;
+    if(it.type==='stars')params=`<div><label>⭐の合計</label><input type="number" data-f="total" min="1" max="50" value="${esc(it.total??10)}"></div>`;
+    if(it.type==='puppets')params=`<div><label>最少（匹）</label><input type="number" data-f="min" min="1" max="4" value="${esc(it.min??1)}"></div><div><label>最多（匹）</label><input type="number" data-f="max" min="1" max="4" value="${esc(it.max??1)}"></div><div><label>「いない」選択肢のことば（空なら出さない）</label><input type="text" data-f="none" value="${esc(it.none||'')}"></div>`;
+    d.innerHTML=`<div class="ihead"><span class="inum">${i+1}</span>
+      <div><label>ID</label><input type="text" data-f="id" value="${esc(it.id)}"></div>
+      <div><label>ページ</label><input type="text" data-f="page" value="${esc(it.page)}"></div>
+      <div><label>形式</label><select data-f="type">${typeOpts}</select></div>
+      <div><label>表示する条件</label><select data-f="show">${showOpts}</select></div>
+      <label class="chk" style="align-self:center">${it.type==='note'?'':`<input type="checkbox" data-f="req" ${it.req?'checked':''}>必須`}</label>
+      <div class="ibtns"><button class="sm" data-a="up" title="上へ">↑</button><button class="sm" data-a="down" title="下へ">↓</button><button class="sm" data-a="dup">複製</button><button class="sm" data-a="del">削除</button></div></div>
+      <div style="margin-top:8px"><label>${it.type==='note'?'説明文':'質問文'}</label><textarea data-f="text">${esc(it.text)}</textarea></div>
+      ${params?`<div class="iparams">${params}</div>`:''}`;
+    L.appendChild(d);});
+  if(!E.s.items.length)L.innerHTML='<p class="note">項目がありません。「項目を追加」から作ってください。</p>';
+}
+$('itemList').addEventListener('input',e=>{
+  const f=e.target.dataset.f,d=e.target.closest('.item');if(!f||!d)return;const it=E.s.items[+d.dataset.i];
+  let v=e.target.type==='checkbox'?e.target.checked:e.target.value;
+  if(['points','total','min','max'].includes(f))v=+v;
+  if(f==='options')v=e.target.value.split('\n').map(x=>x.trim()).filter(Boolean);
+  it[f]=v;setDirty();
+  if(f==='type'){const def={likert:{points:7,left:'まったくあてはまらない',right:'とてもよくあてはまる'},choice:{options:['選択肢1','選択肢2']},stars:{total:10},puppets:{min:1,max:1,none:''}}[v]||{};
+    for(const k in def)if(it[k]===undefined)it[k]=def[k];if(v==='note')it.req=false;renderItems();}
+});
+$('itemList').addEventListener('change',e=>{if(e.target.dataset.f==='page')renderItems();});
+$('itemList').addEventListener('click',e=>{
+  const a=e.target.dataset.a,d=e.target.closest('.item');if(!a||!d)return;const i=+d.dataset.i,L=E.s.items;
+  if(a==='up'&&i>0)[L[i-1],L[i]]=[L[i],L[i-1]];
+  if(a==='down'&&i<L.length-1)[L[i+1],L[i]]=[L[i],L[i+1]];
+  if(a==='dup'){const c=JSON.parse(JSON.stringify(L[i]));c.id=uniqueId(c.id+'_2');L.splice(i+1,0,c);}
+  if(a==='del'){if(!confirm(`項目「${L[i].text.slice(0,30)}」を削除しますか？`))return;L.splice(i,1);}
+  renderItems();setDirty();
+});
+const uniqueId=base=>{let id=base,n=2;const ids=new Set(E.s.items.map(x=>x.id));while(ids.has(id))id=base+'_'+(n++);return id;};
+$('addItem').addEventListener('click',()=>{const it=NEWITEM();it.id=uniqueId(it.id);E.s.items.push(it);renderItems();setDirty();
+  const last=$('itemList').lastElementChild;if(last){last.scrollIntoView({behavior:'smooth',block:'center'});const t=last.querySelector('[data-f=text]');if(t)t.focus();}});
+$('resetItems').addEventListener('click',()=>{if(!confirm('質問項目を初期の内容に戻しますか？（保存するまでは反映されません）'))return;E.s.items=JSON.parse(JSON.stringify(DEFAULT_ITEMS));renderItems();setDirty();});
+function checkItems(){
+  const ids=new Set(),bad=[];
+  E.s.items.forEach((it,i)=>{
+    if(!/^[A-Za-z0-9_]+$/.test(it.id||''))bad.push(`${i+1}番目：IDは半角英数字と _ だけにしてください`);
+    else if(ids.has(it.id))bad.push(`${i+1}番目：ID「${it.id}」が重複しています`);ids.add(it.id);
+    if(!String(it.text||'').trim())bad.push(`${i+1}番目：文が空です`);
+    if(it.type==='choice'&&!(it.options||[]).length)bad.push(`${i+1}番目：選択肢がありません`);
+    if(it.type==='puppets'&&(+it.min||1)>(+it.max||1))bad.push(`${i+1}番目：最少が最多より大きくなっています`);
+  });return bad;
+}
+
+/* ================= 保存 ================= */
+$('save').addEventListener('click',async()=>{
+  readForm();
+  if(!E.api||!E.key){$('saveMsg').innerHTML='<span class="bad">先に保存先へ接続してください。</span>';return;}
+  if(E.s.assign==='balanced'&&!E.s.conds.length){$('saveMsg').innerHTML='<span class="bad">割り当てる条件を1つ以上選んでください。</span>';return;}
+  const bad=checkItems();if(bad.length){$('saveMsg').innerHTML='<span class="bad">質問項目を確認してください：'+esc(bad.slice(0,3).join('／'))+(bad.length>3?' ほか':'')+'</span>';return;}
+  $('save').disabled=true;$('saveMsg').textContent='保存しています…';
+  try{const r=await apiCall(E.api,{post:{action:'saveSettings',key:E.key,settings:E.s}});
+    if(!r.ok)throw new Error(r.error==='auth'?'パスワードが違います':r.error);E.s.updated=r.updated;setDirty(false);}
+  catch(e){$('saveMsg').innerHTML='<span class="bad">保存できませんでした（'+esc(e.message||'通信エラー')+'）。</span>';}
+  $('save').disabled=false;
+});
+
+/* ================= データ ================= */
+const SUMMARY=[['participant','参加者'],['started_at','日時'],['condition_name','条件'],['mode','モード'],['completed','完了'],['age','年齢'],['gender','性別'],['target_puppet','標的'],['deviant_puppet','ずれ役'],['sync_group_r','同期r'],['sync_group_plv','PLV'],['track_rate','検出率']];
+async function loadData(quiet){
+  if(!E.api||!E.key){if(!quiet)$('dataMsg').innerHTML='<span class="bad">先に保存先へ接続してください。</span>';return;}
+  $('dataMsg').textContent='読み込んでいます…';
+  try{const r=await apiCall(E.api,{get:{action:'data',key:E.key},timeout:40000});if(!r.ok)throw new Error(r.error);
+    E.data={header:r.header,rows:r.rows};$('dataMsg').textContent=`${r.rows.length}行を読み込みました（${new Date().toLocaleTimeString('ja-JP')}）`;
+    renderData();fillCounts();}
+  catch(e){$('dataMsg').innerHTML='<span class="bad">読み込めませんでした。</span>';}
+}
+function fillCounts(){const c=counts();$('condBox').querySelectorAll('label').forEach(l=>{const k=l.querySelector('input').value;l.querySelector('small').textContent=(c[k]||0)+'人';});}
+function filtered(){
+  if(!E.data)return[];const H=E.data.header,ix=k=>H.indexOf(k),fm=$('fMode').value,fc=$('fCond').value,fd=$('fDone').checked;
+  return E.data.rows.map((r,i)=>({r,i})).filter(({r})=>(!fm||r[ix('mode')]===fm)&&(!fc||r[ix('condition')]===fc)&&(!fd||+r[ix('completed')]===1));
+}
+function renderData(){
+  const T=$('dataTbl');if(!E.data||!E.data.rows.length){T.innerHTML='<tbody><tr><td>まだデータがありません。</td></tr></tbody>';$('counts').innerHTML='';return;}
+  const H=E.data.header,F=filtered(),ix=k=>H.indexOf(k);
+  const fmt=(k,v)=>{if(v===''||v===null||v===undefined)return'';if(k==='started_at'){const d=new Date(v);return isNaN(d)?v:d.toLocaleString('ja-JP');}if(k==='mode')return v==='demo'?'デモ':'実験';if(k==='completed')return+v===1?'○':'中止';return v;};
+  T.innerHTML='<thead><tr>'+SUMMARY.map(c=>`<th>${c[1]}</th>`).join('')+'</tr></thead><tbody>'+F.slice().reverse().map(({r,i})=>`<tr data-i="${i}" class="${i===E.sel?'sel':''}">`+SUMMARY.map(([k])=>{const v=ix(k)>=0?r[ix(k)]:'';return`<td${typeof v==='number'?' class="n"':''}>${esc(fmt(k,v))}</td>`;}).join('')+'</tr>').join('')+'</tbody>';
+  if(!F.length)T.insertAdjacentHTML('beforeend','<tbody><tr><td colspan="12">条件に合うデータがありません。</td></tr></tbody>');
+  // 条件ごとの人数（いまの絞り込みのモード・完了の条件で）
+  const byC={};F.forEach(({r})=>{const k=r[ix('condition')];byC[k]=(byC[k]||0)+1;});
+  $('counts').innerHTML=`<div>表示中<b>${F.length}</b></div>`+Object.entries(COND_INFO).map(([k,v])=>`<div>${v.name}<b>${byC[k]||0}</b></div>`).join('');
+}
+$('dataTbl').addEventListener('click',e=>{
+  const tr=e.target.closest('tr[data-i]');if(!tr)return;E.sel=+tr.dataset.i;renderData();
+  const H=E.data.header,r=E.data.rows[E.sel];
+  $('detailTitle').textContent=`参加者 ${r[H.indexOf('participant')]}（${r[H.indexOf('condition_name')]}）`;
+  $('detail').innerHTML=H.map((h,j)=>r[j]===''||r[j]===null?'':`<dt>${esc(h)}</dt><dd>${esc(r[j])}</dd>`).join('');
+  $('detailCard').classList.remove('hide');$('detailCard').scrollIntoView({behavior:'smooth',block:'start'});
+});
+['fMode','fCond','fDone'].forEach(id=>$(id).addEventListener('change',renderData));
+$('loadData').addEventListener('click',()=>loadData(false));
+$('dlCsv').addEventListener('click',()=>{
+  if(!E.data){$('dataMsg').innerHTML='<span class="bad">先にデータを読み込んでください。</span>';return;}
+  const q=v=>{v=v===undefined||v===null?'':String(v);return/[",\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v;};
+  const H=E.data.header,txt=[H.map(q).join(','),...filtered().map(({r})=>r.map(q).join(','))].join('\n');
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['﻿'+txt],{type:'text/csv'}));a.download=`puppet_dance_data_${new Date().toISOString().slice(0,10)}.csv`;document.body.appendChild(a);a.click();a.remove();
+});
+init();
+}
+</script>
+</body>
+</html>
